@@ -1,3 +1,4 @@
+(scratch version)
 Goal
 ====
 Talk about why we should use [PostgreSQL Procedural Languages](https://www.postgresql.org/docs/current/static/xplang.html) function to replace the **readFullInheritanceRecurse** method.
@@ -94,4 +95,3 @@ While only use recursive query is not enough, but the [PL/pgSQL](https://www.pos
 ## But Who Knows PL/pgSQL?
 
 Yes, we don't know the [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) much, but we are pythoners. Hence, what if we try [PL/pgPython](https://www.postgresql.org/docs/current/static/plpython.html)?
-
