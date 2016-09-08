@@ -88,7 +88,9 @@ Referencing data that [Jeffrey Dean](http://research.google.com/pubs/jeff.html) 
 |Send packet CA->Netherlands->CA|150,000,000 ns|
 
 
-## Is PL/pgSQL Power Enough to Implement readFullInheritanceRecurse Method?
+## Can We Replace readFullInheritanceRecurse method Recursive Queries?
+
+Is it possible to replace the main body of the *readFullInheritanceRecurse*
 
 While only use recursive query is not enough, but the [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) is power enough to implement a function to replace the *readFullInheritanceRecurse* method. I will give code soon.
 
