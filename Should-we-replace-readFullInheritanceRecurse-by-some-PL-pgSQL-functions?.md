@@ -88,9 +88,76 @@ Referencing data that [Jeffrey Dean](http://research.google.com/pubs/jeff.html) 
 |Send packet CA->Netherlands->CA|150,000,000 ns|
 
 
-## Can We Replace readFullInheritanceRecurse method Recursive Queries?
+## Can We Replace readFullInheritanceRecurse method By Recursive Queries?
 
-Is it possible to replace the main body of the *readFullInheritanceRecurse*
+Is it possible to replace the main logic of the *readFullInheritanceRecurse* method by some recursive queries? Let's learn it.
+
+Suppose we have written the SQL statement that could replace the *readFullInheritanceRecurse* method. It looks like this
+
+     WITH RECURSIVE AS chosen (init_stm UNION ALL recursive_stm) main_query_stm
+
+
+It's obvious that the *recursive_stm* must converge in some condition, that means the *recursive_stm* in such condition will return empty result. Following are the table *tag* and the table *tag_inheritance*, let's find out the condition.
+
+    brew=> \dS+ tag
+                                                 Table "public.tag"
+     Column |  Type   |                    Modifiers                     | Storage  | Stats target | Description 
+    --------+---------+--------------------------------------------------+----------+--------------+-------------
+     id     | integer | not null default nextval('tag_id_seq'::regclass) | plain    |              | 
+     name   | text    | not null                                         | extended |              | 
+    Indexes:
+        "tag_pkey" PRIMARY KEY, btree (id)
+        "tag_name_key" UNIQUE CONSTRAINT, btree (name)
+    Referenced by:
+        TABLE "tag_inheritance" CONSTRAINT "$1" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_config" CONSTRAINT "$1" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_inheritance" CONSTRAINT "$2" FOREIGN KEY (parent_id) REFERENCES tag(id)
+        TABLE "build_target_config" CONSTRAINT "$2" FOREIGN KEY (build_tag) REFERENCES tag(id)
+        TABLE "repo" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_listing" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_packages" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "group_config" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "group_req_listing" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "group_package_listing" CONSTRAINT "$2" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "build_target_config" CONSTRAINT "$3" FOREIGN KEY (dest_tag) REFERENCES tag(id)
+        TABLE "build_notifications" CONSTRAINT "$3" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_external_repos" CONSTRAINT "tag_external_repos_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_extra" CONSTRAINT "tag_extra_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        TABLE "tag_updates" CONSTRAINT "tag_updates_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tag(id)
+
+    brew=> \dS+ tag_inheritance
+                                    Table "public.tag_inheritance"
+        Column    |  Type   |          Modifiers           | Storage  | Stats target | Description 
+    --------------+---------+------------------------------+----------+--------------+-------------
+     tag_id       | integer | not null                     | plain    |              | 
+     parent_id    | integer | not null                     | plain    |              | 
+     priority     | integer | not null                     | plain    |              | 
+     maxdepth     | integer |                              | plain    |              | 
+     intransitive | boolean | not null default false       | plain    |              | 
+     noconfig     | boolean | not null default false       | plain    |              | 
+     pkg_filter   | text    |                              | extended |              | 
+     create_event | integer | not null default get_event() | plain    |              | 
+     revoke_event | integer |                              | plain    |              | 
+     active       | boolean | default true                 | plain    |              | 
+     creator_id   | integer | not null                     | plain    |              | 
+     revoker_id   | integer |                              | plain    |              | 
+    Indexes:
+        "tag_inheritance_pkey" PRIMARY KEY, btree (create_event, tag_id, priority)
+        "tag_inheritance_tag_id_key" UNIQUE CONSTRAINT, btree (tag_id, priority, active)
+        "tag_inheritance_tag_id_key1" UNIQUE CONSTRAINT, btree (tag_id, parent_id, active)
+        "tag_inheritance_by_parent" btree (parent_id)
+    Check constraints:
+        "active_revoke_sane" CHECK (active IS NULL AND revoke_event IS NOT NULL AND revoker_id IS NOT NULL OR active IS NOT NULL AND revoke_event IS NULL AND revoker_id IS NULL)
+        "tag_inheritance_active" CHECK (active)
+    Foreign-key constraints:
+        "$1" FOREIGN KEY (tag_id) REFERENCES tag(id)
+        "$2" FOREIGN KEY (parent_id) REFERENCES tag(id)
+        "$3" FOREIGN KEY (create_event) REFERENCES events(id)
+        "$4" FOREIGN KEY (revoke_event) REFERENCES events(id)
+        "tag_inheritance_creator_id_fkey" FOREIGN KEY (creator_id) REFERENCES users(id)
+        "tag_inheritance_revoker_id_fkey" FOREIGN KEY (revoker_id) REFERENCES users(id)
+    
+    brew=>
 
 While only use recursive query is not enough, but the [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) is power enough to implement a function to replace the *readFullInheritanceRecurse* method. I will give code soon.
 
