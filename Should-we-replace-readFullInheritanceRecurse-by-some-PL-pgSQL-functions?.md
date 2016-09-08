@@ -159,7 +159,15 @@ It's obvious that the *recursive_stm* must converge in some condition, that mean
     
     brew=>
 
-While only use recursive query is not enough, but the [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) is power enough to implement a function to replace the *readFullInheritanceRecurse* method. I will give code soon.
+While only use recursive query is not enough, but the [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) is power enough to implement a function to replace the *readFullInheritanceRecurse* method. A scratch version that implement *readFullInheritanceRecurse* method by [PL/pgSQL](https://www.postgresql.org/docs/current/static/xplang.html) is [here](https://da.gd/WXpMV).
+
+
+
+
+
+
+
+
 
 ## But Who Knows PL/pgSQL?
 
